@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Klaras Ordkoll – Stavning</title>
+  <style>
+    :root{
+      --bg1:#fff7fb; --bg2:#f2f9ff; --bg3:#fffef6;
+      --text:#172033; --muted:#6b7280; --soft:#eef2ff;
+      --card:#ffffff; --shadow:0 18px 36px rgba(17,24,39,.14);
+      --radius:22px; --accent:#7c3aed; --good:#10b981; --bad:#ef4444;
+    }
+    html,body{height:100%}
+    body{margin:0; font-family: ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial; color:var(--text);
+      background: radial-gradient(1600px 900px at 10% -15%, #ffe6f6 0%, var(--bg2) 45%, var(--bg1) 80%), linear-gradient(135deg, var(--bg3), var(--bg1));
+      display:grid; place-items:start center; padding:20px; gap:16px}
+
+    header{width:100%; max-width:980px; display:flex; align-items:center; justify-content:space-between}
+    .brand{display:flex; align-items:center; gap:14px}
+    .paws{font-size:34px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.08));}
+    h1{margin:0; font-size:clamp(24px,4.6vw,40px)}
+    .sub{color:var(--muted); font-size:13px}
+    .bar{background:#fff; border:1px solid var(--soft); padding:10px 12px; border-radius:16px; box-shadow:var(--shadow); display:flex; gap:10px; align-items:center}
+    select{background:#fff; border:2px solid #e5e7eb; border-radius:14px; padding:9px 12px; outline:none; font-size:15px}
+    select:focus{border-color:#c4b5fd; box-shadow:0 0 0 3px rgba(124,58,237,.18)}
+    .pill{background:#fff7ed; border:2px dashed #fdba74; color:#9a3412; padding:6px 12px; border-radius:999px; font-weight:700}
+    .gear{cursor:pointer; font-size:22px; opacity:.6; transition:.2s;}
+    .gear:hover{opacity:1}
+    .tiny{font-size:12px; color:#6b7280}
+
+    .container{width:100%; max-width:980px; display:grid; grid-template-columns:1fr; gap:16px}
+    @media(min-width:900px){ .container{ grid-template-columns: 3fr 2fr; } }
+    .card{background:var(--card); border:1px solid var(--soft); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px}
+
+    .game{display:grid; gap:14px; place-items:center}
+    .hud{display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; width:100%}
+    .prompt{font-size:clamp(22px,4.2vw,40px); font-weight:900; text-align:center}
+    .biginput{font-size:clamp(18px,3.2vw,28px); width:100%; max-width:560px; background:#fff; border:2px solid #e5e7eb; border-radius:16px; padding:12px 14px}
+    .biginput:focus{border-color:#c4b5fd; box-shadow:0 0 0 3px rgba(124,58,237,.18)}
+
+    .btn{border:2px solid #e5e7eb; padding:12px 16px; border-radius:16px; cursor:pointer; font-weight:800; background:#f9fafb}
+    .btn:active{transform:translateY(1px)}
+    .btn-primary{background:linear-gradient(180deg,#a78bfa,#7c3aed); color:white; border:none}
+    .btn-secondary{background:#fff;}
+
+    .feedback{font-size:clamp(16px,2.4vw,24px); margin-top:6px; text-align:center}
+    .ok{color:var(--good)} .no{color:var(--bad)}
+
+    .mascot{display:flex; gap:16px; align-items:center}
+    .sticker{font-size:60px; filter: drop-shadow(0 10px 14px rgba(0,0,0,.18)); transform: translateY(0); transition: transform .2s}
+    .speech{background:#fff; border:1px solid var(--soft); border-radius:16px; padding:10px 14px; box-shadow:var(--shadow); max-width:320px}
+
+    .xpbar{width:100%; max-width:560px; height:12px; background:#f1f5f9; border-radius:999px; overflow:hidden; border:1px solid #e2e8f0}
+    .xpfill{height:100%; width:0%; background:linear-gradient(90deg,#a78bfa,#60a5fa,#34d399); transition:width .3s}
+    .meta{display:flex; gap:12px; align-items:center}
+    .badge{padding:6px 10px; border-radius:999px; background:#fff7ed; border:1px dashed #fdba74; font-weight:800}
+
+    .teacher-box{padding:14px; border-radius:16px; border:1px solid var(--soft); box-shadow:var(--shadow); transition:.3s}
+    .teacher-default{background:#f0f9ff; border-color:#bae6fd}
+    .teacher-good{background:#ecfdf5; border-color:#6ee7b7}
+    .teacher-encourage{background:#fef9c3; border-color:#fde047}
+
+    /* Settings modal */
+    .modal{position:fixed; inset:0; background:rgba(0,0,0,.35); display:none; align-items:center; justify-content:center; padding:16px}
+    .modal.show{display:flex}
+    .dialog{background:#fff; border-radius:18px; border:1px solid var(--soft); box-shadow:var(--shadow); width:min(520px,90vw); padding:18px; display:grid; gap:12px}
+    .close{justify-self:end; cursor:pointer; font-weight:800; border:none; background:#f3f4f6; padding:6px 10px; border-radius:10px}
+    .drop{padding:14px; border:2px dashed #c4b5fd; border-radius:14px; text-align:center; color:#6b7280; background:#fafaff}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="paws">🐾🐾</div>
+      <div>
+        <h1>Klaras Ordkoll</h1>
+        <div class="sub">Snäll stavningsträning för engelska ↔ svenska</div>
+      </div>
+    </div>
+    <div class="bar">
+      <label for="direction" class="tiny">Öva</label>
+      <select id="direction">
+        <option value="front-to-back">Engelska → Svenska</option>
+        <option value="back-to-front">Svenska → Engelska</option>
+      </select>
+      <span class="pill" id="count">0 ord</span>
+      <span class="gear" id="open-settings" title="Inställningar" role="button" tabindex="0" onclick="openSettings()">⚙️</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="card game">
+      <div class="hud">
+        <div class="meta">
+          <div>Poäng: <strong id="score">0</strong></div>
+          <div>Streak: <strong id="streak">0 🔥</strong></div>
+          <div>Nivå: <strong id="level">1</strong></div>
+        </div>
+        <div class="tiny" id="progress">0/0</div>
+      </div>
+
+      <div class="xpbar"><div class="xpfill" id="xpfill"></div></div>
+
+      <div class="mascot">
+        <div class="sticker" id="sticker">🦊</div>
+        <div class="speech tiny" id="speech">Hej Klara! Jag heter Labubus 🐾 – ska vi öva ord?</div>
+      </div>
+
+      <div class="prompt" id="prompt">—</div>
+      <input id="answer" class="biginput" type="text" placeholder="Skriv svaret här" autocomplete="off" />
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary" id="check">Kontrollera</button>
+        <button class="btn btn-secondary" id="reveal">Visa svar</button>
+        <button class="btn btn-secondary" id="next">Hoppa över</button>
+      </div>
+      <div class="feedback" id="feedback" style="display:none"> </div>
+      <div id="badges" class="tiny" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;"></div>
+    </section>
+
+    <aside class="card teacher-box teacher-default" id="teacherBox">
+      <strong>Hälsning från Angjelina 👩‍🏫</strong>
+      <div class="tiny" id="teacherText">Hej Klara! Idag ska vi ha roligt och träna på dina ord. Ta det lugnt, du kan det här! 🌸</div>
+    </aside>
+  </div>
+
+  <!-- Hidden settings modal (import JSON) -->
+  <div class="modal" id="modal">
+    <div class="dialog">
+      <button class="close" id="close">Stäng</button>
+      <h3 style="margin:0">Inställningar för Rasmus</h3>
+      <div class="tiny">Lägg till nya ord (JSON-array eller {"words":[...]}) – tidigare ord behålls, dubbletter tas bort.</div>
+      <input id="file" type="file" accept="application/json,.json" />
+      <div id="drop" class="drop tiny">eller släpp en <b>.json</b>-fil här</div>
+      <div class="tiny" id="status">—</div>
+      <div class="tiny" id="error" style="color:#b91c1c"></div>
+    </div>
+  </div>
+
+  <script>
+    const $ = s => document.querySelector(s);
+    function normalize(str){ return (str||'').toLowerCase().normalize('NFD').replace(/\p{Diacritic}+/gu,'').replace(/[.,!?;:()\[\]{}\"'`´’”“–—-]/g,' ').replace(/\s+/g,' ').trim(); }
+
+    const ANIMALS = ['🦊','🐼','🐨','🐯','🐰','🦄','🐶','🐱','🦁','🦉','🐧','🐸','🐵','🐻'];
+    const LINES_OK = ['Snyggt, Klara! ⭐','JAAAA! 🎉','Du är grym! 💪','Labubus dansar! 💃'];
+    const LINES_NO = ['Bra försök – vi tar nästa!','Ingen fara, vi testar igen 💪','Nästan! Vi provar igen snart.','Angjelina hejar på dig!'];
+    function newSticker(){ $('#sticker').textContent = ANIMALS[Math.floor(Math.random()*ANIMALS.length)]; }
+
+    // Audio – mjuka, snälla ljud
+    let audioCtx; function ensureAudio(){ if(!audioCtx){ const A=window.AudioContext||window.webkitAudioContext; if(A) audioCtx=new A(); } }
+    function envGain(duration=0.5, peak=0.12){
+      const g = audioCtx.createGain();
+      const now = audioCtx.currentTime;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(peak, now + 0.05);
+      g.gain.linearRampToValueAtTime(peak*0.6, now + duration*0.6);
+      g.gain.linearRampToValueAtTime(0.0001, now + duration);
+      return g;
+    }
+    function toneNode(freq, type='sine', duration=0.5, peak=0.12){
+      const o = audioCtx.createOscillator();
+      o.type = type; o.frequency.value = freq;
+      const g = envGain(duration, peak);
+      o.connect(g).connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime+duration);
+    }
+    function softChime(){ if(!audioCtx) return; toneNode(784,'triangle',0.35,0.09); setTimeout(()=>toneNode(988,'triangle',0.35,0.08), 90); setTimeout(()=>toneNode(1319,'triangle',0.35,0.07), 180); }
+    function softOops(){ if(!audioCtx) return; const o=audioCtx.createOscillator(); o.type='sine'; const g=envGain(0.45,0.08); o.connect(g).connect(audioCtx.destination); const now=audioCtx.currentTime; o.frequency.setValueAtTime(320, now); o.frequency.linearRampToValueAtTime(200, now+0.45); o.start(); o.stop(now+0.45); }
+
+    // Storage keys
+    const LS_KEY='vocab_list_v7', LS_META='vocab_meta_v7', LS_XP='vocab_xp_v1';
+    function loadList(){ try{ return JSON.parse(localStorage.getItem(LS_KEY))||[] }catch{return []} }
+    function saveList(list){ localStorage.setItem(LS_KEY, JSON.stringify(list)); }
+    function loadMeta(){ try{ return JSON.parse(localStorage.getItem(LS_META))||{} }catch{return {}} }
+    function saveMeta(m){ localStorage.setItem(LS_META, JSON.stringify(m)); }
+
+    // Defaults
+    const SAMPLE=[{front:"I'm (I am)",back:"jag är, jag heter"},{front:"balcony",back:"balkong"},{front:"here",back:"här"}];
+    let WORDS=loadList(); let META=loadMeta();
+    if(!Array.isArray(WORDS)||!WORDS.length){ WORDS=SAMPLE.slice(); META={}; WORDS.forEach((_,i)=>META[i]={addedAt:Date.now()-i*1000}); saveList(WORDS); saveMeta(META); }
+
+    // XP / Level
+    let XP = parseInt(localStorage.getItem(LS_XP)||'0',10);
+    function addXP(n){ XP = Math.max(0, XP + n); localStorage.setItem(LS_XP, String(XP)); updateXP(); }
+    function level(){ return Math.floor(XP/100)+1; }
+    function levelProgress(){ return (XP%100); }
+    function updateXP(){ $('#level').textContent = level(); $('#xpfill').style.width = levelProgress() + '%'; }
+
+    const dirSel=$('#direction'), promptEl=$('#prompt'), inputEl=$('#answer'), fb=$('#feedback');
+    const scoreEl=$('#score'), progEl=$('#progress'), countEl=$('#count'), streakEl=$('#streak');
+    const teacherBox=$('#teacherBox'), teacherText=$('#teacherText');
+
+    function weights(){ const now=Date.now(); return WORDS.map((_,i)=>{ const age=(now-(META[i]?.addedAt||now))/86400000; return Math.max(1,3-age/7); }); }
+    function pickIndex(){ const w=weights(); const sum=w.reduce((a,b)=>a+b,0); let r=Math.random()*sum; for(let i=0;i<w.length;i++){ r-=w[i]; if(r<=0) return i; } return w.length-1; }
+
+    let idx=pickIndex(), score=0, seen=0, checked=false, streak=0;
+    function pair(){ const p=WORDS[idx]; return dirSel.value==='front-to-back'?{ask:p.front,ans:p.back}:{ask:p.back,ans:p.front}; }
+    function updateHud(){ countEl.textContent=`${WORDS.length} ord`; scoreEl.textContent=score; streakEl.textContent=`${streak} 🔥`; progEl.textContent=`${seen}/${Math.max(seen,WORDS.length)}`; updateXP(); }
+    function setTeacher(text,type='default'){ teacherText.textContent=text; teacherBox.className = `card teacher-box teacher-${type}`; }
+
+    function render(){ idx=pickIndex(); const {ask}=pair(); newSticker(); promptEl.textContent=ask||'—'; inputEl.value=''; inputEl.focus(); fb.style.display='none'; checked=false; updateHud(); }
+
+    function awardBadge(text){ const b=document.createElement('span'); b.className='badge'; b.textContent=text; $('#badges').appendChild(b); setTimeout(()=>b.remove(), 8000); }
+    function streakCelebrate(n){ if(n===5){ awardBadge('Streak 5 🌟'); softChime(); } if(n===10){ awardBadge('Streak 10 🥳'); softChime(); softChime(); } if(n===20){ awardBadge('Streak 20 👑'); softChime(); setTimeout(softChime,150); setTimeout(softChime,300); } }
+
+    function check(){ ensureAudio(); if(checked) return; const {ans}=pair(); const ok=normalize(inputEl.value)===normalize(ans);
+      checked=true;
+      if(ok){ score++; streak++; addXP(10); fb.textContent=`🎉 Rätt!\nSvar: ${ans}`; fb.className='feedback ok'; softChime(); setTeacher('Snyggt, Klara! ⭐','good'); if([5,10,20].includes(streak)) { streakCelebrate(streak); setTeacher(`Fantastiskt, ${streak} i rad! 🌟`,'good'); } }
+      else { streak=0; fb.textContent=`💡 Rätt svar: ${ans}`; fb.className='feedback no'; softOops(); setTeacher('Ingen fara, vi testar igen 💪','encourage'); }
+      fb.style.display='block';
+      setTimeout(()=>{ next(); }, 1200);
+    }
+
+    function reveal(){ const {ans}=pair(); fb.textContent=`🔎 Svar: ${ans}`; fb.className='feedback'; fb.style.display='block'; setTeacher(`Bra att kolla facit ibland, Klara! 👀`,'encourage'); checked=true; }
+    function next(){ seen++; render(); setTeacher('Nu tar vi ett nytt ord, Klara! ➡️','default'); }
+
+    // Buttons
+    $('#check').addEventListener('click',check);
+    $('#reveal').addEventListener('click',reveal);
+    $('#next').addEventListener('click',next);
+    dirSel.addEventListener('change',render);
+
+    // Enter: kontrollera / nästa, men ingen i-tangent längre
+    document.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); if(!checked) check(); else next(); } });
+
+    // --- Settings modal + Import ---
+    const modal=$('#modal'), openBtn=$('#open-settings'), closeBtn=$('#close'), statusEl=$('#status'), errorEl=$('#error'), fileInput=$('#file'), drop=$('#drop');
+    function openSettings(){ modal.classList.add('show'); statusEl.textContent='—'; errorEl.textContent=''; }
+    function closeSettings(){ modal.classList.remove('show'); }
+    openBtn.addEventListener('click',openSettings); closeBtn.addEventListener('click',closeSettings); modal.addEventListener('click',e=>{ if(e.target===modal) closeSettings(); });
+
+    function parseMaybeWrapped(txt){ let data=JSON.parse(txt); if(data&&typeof data==='object'&&!Array.isArray(data)&&Array.isArray(data.words)) data=data.words; if(!Array.isArray(data)) throw new Error('Filen måste vara en lista.'); return data; }
+    function handleFile(file){ if(!file){ statusEl.textContent='Ingen fil vald.'; return;} statusEl.textContent='Läser fil…'; const r=new FileReader(); r.onload=()=>{ try{ let t=String(r.result||''); if(t.charCodeAt(0)===0xFEFF) t=t.slice(1); const arr=parseMaybeWrapped(t); const cleaned=arr.filter(x=>x&&typeof x.front==='string'&&typeof x.back==='string'); if(!cleaned.length) throw new Error('Hittade inga {front, back}.'); const start=WORDS.length; const key=p=>normalize(p.front)+'→'+normalize(p.back); const set=new Set(WORDS.map(key)); cleaned.forEach(p=>{ const k=key(p); if(!set.has(k)){ set.add(k); WORDS.push({front:p.front,back:p.back}); META[WORDS.length-1]={addedAt:Date.now()}; }}); saveList(WORDS); saveMeta(META); statusEl.textContent=`Klart: ${WORDS.length-start} nya ord (totalt ${WORDS.length}).`; render(); }catch(e){ errorEl.textContent='Fel vid import: '+e.message; } }; r.onerror=()=>{ errorEl.textContent='Kunde inte läsa filen.'; }; r.readAsText(file,'utf-8'); }
+
+    fileInput.addEventListener('change', e=>{ const f=e.target.files && e.target.files[0]; handleFile(f); e.target.value=''; });
+    ['dragenter','dragover'].forEach(ev=> drop.addEventListener(ev, e=>{ e.preventDefault(); drop.classList.add('drag'); }));
+    ['dragleave','drop'].forEach(ev=> drop.addEventListener(ev, e=>{ e.preventDefault(); drop.classList.remove('drag'); }));
+    drop.addEventListener('drop', e=>{ const f=e.dataTransfer.files && e.dataTransfer.files[0]; handleFile(f); });
+
+    // Start
+    render();
+  </script>
+</body>
+</html>

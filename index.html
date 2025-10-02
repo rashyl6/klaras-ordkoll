@@ -250,6 +250,8 @@
     function updateXP(){ $('#level').textContent = level(); $('#xpfill').style.width = levelProgress() + '%'; }
 
     const dirSel=$('#direction'), promptEl=$('#prompt'), inputEl=$('#answer'), fb=$('#feedback');
+    const checkBtn=$('#check'), revealBtn=$('#reveal'), nextBtn=$('#next');
+    const modal=$('#modal');
     const scoreEl=$('#score'), progEl=$('#progress'), countEl=$('#count'), streakEl=$('#streak');
     const teacherBox=$('#teacherBox'), teacherText=$('#teacherText');
 
@@ -278,16 +280,33 @@
     function next(){ seen++; render(); setTeacher('Nu tar vi ett nytt ord, Klara! ➡️','default'); }
 
     // Buttons
-    $('#check').addEventListener('click',check);
-    $('#reveal').addEventListener('click',reveal);
-    $('#next').addEventListener('click',next);
+    checkBtn.addEventListener('click',check);
+    revealBtn.addEventListener('click',reveal);
+    nextBtn.addEventListener('click',next);
     dirSel.addEventListener('change',render);
 
     // Enter: kontrollera / nästa
-    document.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); if(!checked) check(); else next(); } });
+    document.addEventListener('keydown',e=>{
+      if(e.key!=='Enter') return;
+      if(modal.classList.contains('show')) return;
+      const active=document.activeElement;
+      if(active===inputEl){
+        e.preventDefault();
+        if(!checked) check(); else next();
+      }else if(active===checkBtn){
+        e.preventDefault();
+        check();
+      }else if(active===revealBtn){
+        e.preventDefault();
+        reveal();
+      }else if(active===nextBtn){
+        e.preventDefault();
+        next();
+      }
+    });
 
     // --- Settings modal + PIN-lås & Import ---
-    const modal=$('#modal'), closeBtn=$('#close'), statusEl=$('#status'), errorEl=$('#error');
+    const closeBtn=$('#close'), statusEl=$('#status'), errorEl=$('#error');
     const pinInput=$('#pin'), unlockBtn=$('#unlock'), adminArea=$('#adminArea');
     let adminOK=false; // sparas ej – varje gång krävs PIN
 
@@ -303,6 +322,13 @@
         adminOK=true; adminArea.style.display='grid'; statusEl.textContent='Upplåst'; errorEl.textContent='';
       }else{
         adminOK=false; adminArea.style.display='none'; errorEl.textContent='Fel PIN.'; statusEl.textContent='—';
+      }
+    });
+
+    pinInput.addEventListener('keydown',e=>{
+      if(e.key==='Enter'){
+        e.preventDefault();
+        unlockBtn.click();
       }
     });
 

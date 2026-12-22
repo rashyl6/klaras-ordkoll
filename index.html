@@ -146,18 +146,12 @@
     </aside>
   </div>
 
-  <!-- Hidden settings modal (PIN + import + inbakade ord) -->
+  <!-- Settings: import + inbakade ord. No lock: it only adds words on this device. -->
   <div class="modal" id="modal">
     <div class="dialog">
       <button class="close" id="close">Stäng</button>
-      <h3 style="margin:0">Inställningar (låst)</h3>
-      <div class="tiny">Skriv din PIN för att låsa upp import och veckans inbakade ord.</div>
-      <input id="pin" type="password" placeholder="PIN" autocomplete="current-password" style="padding:10px; border-radius:10px; border:1px solid #e5e7eb;" />
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-primary" id="unlock">Lås upp</button>
-      </div>
-
-      <div id="adminArea" style="display:none; gap:8px;">
+      <h3 style="margin:0">Inställningar</h3>
+      <div id="adminArea" style="display:grid; gap:8px;">
         <div class="tiny" style="margin-top:8px;">Lägg till nya ord (JSON-array eller {"words":[...]}) – tidigare ord behålls, dubbletter tas bort.</div>
         <input id="file" type="file" accept="application/json,.json" />
         <div id="drop" class="drop tiny">eller släpp en <b>.json</b>-fil här</div>
@@ -173,8 +167,6 @@
     const $ = s => document.querySelector(s);
     function normalize(str){ return (str||'').toLowerCase().normalize('NFD').replace(/\p{Diacritic}+/gu,'').replace(/[.,!?;:()\[\]{}\"'`´’”“–—-]/g,' ').replace(/\s+/g,' ').trim(); }
 
-    // *** BYT DENNA PIN FÖRE PUBLICERING ***
-    const ADMIN_PIN = 'bytpin1234'; // Ändra till din hemliga PIN
 
     // Inbakade veckans ord – lever i koden
     const BAKED_WORDS = [
@@ -286,31 +278,23 @@
     // Enter: kontrollera / nästa
     document.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); if(!checked) check(); else next(); } });
 
-    // --- Settings modal + PIN-lås & Import ---
+    // --- Settings modal & Import ---
     const modal=$('#modal'), closeBtn=$('#close'), statusEl=$('#status'), errorEl=$('#error');
-    const pinInput=$('#pin'), unlockBtn=$('#unlock'), adminArea=$('#adminArea');
-    let adminOK=false; // sparas ej – varje gång krävs PIN
+    
 
-    function openSettings(){ modal.classList.add('show'); statusEl.textContent='—'; errorEl.textContent=''; pinInput.value=''; adminArea.style.display='none'; }
+    function openSettings(){ modal.classList.add('show'); statusEl.textContent='—'; errorEl.textContent=''; }
     function closeSettings(){ modal.classList.remove('show'); }
     window.openSettings = openSettings; // för onclick på kugghjulet
 
     closeBtn.addEventListener('click',closeSettings);
     modal.addEventListener('click',e=>{ if(e.target===modal) closeSettings(); });
 
-    unlockBtn.addEventListener('click',()=>{
-      if(pinInput.value===ADMIN_PIN){
-        adminOK=true; adminArea.style.display='grid'; statusEl.textContent='Upplåst'; errorEl.textContent='';
-      }else{
-        adminOK=false; adminArea.style.display='none'; errorEl.textContent='Fel PIN.'; statusEl.textContent='—';
-      }
-    });
 
     const fileInput = document.getElementById('file');
     const drop = document.getElementById('drop');
 
     function parseMaybeWrapped(txt){ let data=JSON.parse(txt); if(data&&typeof data==='object'&&!Array.isArray(data)&&Array.isArray(data.words)) data=data.words; if(!Array.isArray(data)) throw new Error('Filen måste vara en lista.'); return data; }
-    function handleFile(file){ if(!adminOK){ errorEl.textContent='Lås upp med PIN först.'; return;} if(!file){ statusEl.textContent='Ingen fil vald.'; return;} statusEl.textContent='Läser fil…'; const r=new FileReader(); r.onload=()=>{ try{ let t=String(r.result||''); if(t.charCodeAt(0)===0xFEFF) t=t.slice(1); const arr=parseMaybeWrapped(t); const cleaned=arr.filter(x=>x&&typeof x.front==='string'&&typeof x.back==='string'); if(!cleaned.length) throw new Error('Hittade inga {front, back}.'); const start=WORDS.length; const key=p=>normalize(p.front)+'→'+normalize(p.back); const set=new Set(WORDS.map(key)); cleaned.forEach(p=>{ const k=key(p); if(!set.has(k)){ set.add(k); WORDS.push({front:p.front,back:p.back}); META[WORDS.length-1]={addedAt:Date.now()}; }}); saveList(WORDS); saveMeta(META); statusEl.textContent=`Klart: ${WORDS.length-start} nya ord (totalt ${WORDS.length}).`; render(); }catch(e){ errorEl.textContent='Fel vid import: '+e.message; } }; r.onerror=()=>{ errorEl.textContent='Kunde inte läsa filen.'; }; r.readAsText(file,'utf-8'); }
+    function handleFile(file){ if(!file){ statusEl.textContent='Ingen fil vald.'; return;} statusEl.textContent='Läser fil…'; const r=new FileReader(); r.onload=()=>{ try{ let t=String(r.result||''); if(t.charCodeAt(0)===0xFEFF) t=t.slice(1); const arr=parseMaybeWrapped(t); const cleaned=arr.filter(x=>x&&typeof x.front==='string'&&typeof x.back==='string'); if(!cleaned.length) throw new Error('Hittade inga {front, back}.'); const start=WORDS.length; const key=p=>normalize(p.front)+'→'+normalize(p.back); const set=new Set(WORDS.map(key)); cleaned.forEach(p=>{ const k=key(p); if(!set.has(k)){ set.add(k); WORDS.push({front:p.front,back:p.back}); META[WORDS.length-1]={addedAt:Date.now()}; }}); saveList(WORDS); saveMeta(META); statusEl.textContent=`Klart: ${WORDS.length-start} nya ord (totalt ${WORDS.length}).`; render(); }catch(e){ errorEl.textContent='Fel vid import: '+e.message; } }; r.onerror=()=>{ errorEl.textContent='Kunde inte läsa filen.'; }; r.readAsText(file,'utf-8'); }
 
     if(fileInput){ fileInput.addEventListener('change', e=>{ const f=e.target.files && e.target.files[0]; handleFile(f); e.target.value=''; }); }
     if(drop){
@@ -319,9 +303,9 @@
       drop.addEventListener('drop', e=>{ const f=e.dataTransfer.files && e.dataTransfer.files[0]; handleFile(f); });
     }
 
-    // Lägg till de inbakade orden (låst bakom PIN)
+    // Lägg till de inbakade orden
     const addBakedBtn = document.getElementById('addBaked');
-    function addBaked(){ if(!adminOK){ errorEl.textContent='Lås upp med PIN först.'; return; }
+    function addBaked(){
       const start=WORDS.length; const key=p=>normalize(p.front)+'→'+normalize(p.back); const set=new Set(WORDS.map(key));
       BAKED_WORDS.forEach(p=>{ const k=key(p); if(!set.has(k)){ set.add(k); WORDS.push({front:p.front,back:p.back}); META[WORDS.length-1]={addedAt:Date.now()}; }});
       saveList(WORDS); saveMeta(META); statusEl.textContent=`Inbakade ord tillagda: ${WORDS.length-start} (totalt ${WORDS.length}).`; render(); }
